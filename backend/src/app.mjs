@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseJsonBody } from './core/body.mjs';
 import { isAppError } from './core/errors.mjs';
 import { JsonStore } from './core/json-store.mjs';
+import { SupabaseStore } from './core/supabase-store.mjs';
 import { createRouter } from './core/router.mjs';
 import { sendError, sendSuccess, setCorsHeaders } from './core/response.mjs';
 import { requireAuth } from './middleware/auth.mjs';
@@ -125,7 +126,14 @@ export async function createApp(env) {
   const currentDir = dirname(fileURLToPath(import.meta.url));
   const seedDataDir = join(currentDir, 'data');
   const dataDir = await resolveDataDir(seedDataDir, env.dataDir || seedDataDir);
-  const store = new JsonStore(dataDir);
+  const localJsonStore = new JsonStore(dataDir);
+  const store = (env.supabaseUrl && env.supabaseServiceRoleKey)
+    ? new SupabaseStore({
+        supabaseUrl: env.supabaseUrl,
+        serviceRoleKey: env.supabaseServiceRoleKey,
+        fallbackStore: localJsonStore,
+      })
+    : localJsonStore;
 
   const usersRepo = createUsersRepository(store, env);
   await usersRepo.ensureHashes();
