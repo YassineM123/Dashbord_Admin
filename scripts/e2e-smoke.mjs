@@ -46,7 +46,7 @@ async function run() {
 
     // 2. Start Vite Preview (production build)
     console.log('  -> Lancement de Vite Preview (port 4173)...');
-    frontendProc = spawn('npx.cmd', ['vite', 'preview', '--port', String(FRONTEND_PORT)], {
+    frontendProc = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(FRONTEND_PORT)], {
       stdio: 'ignore',
       detached: false,
     });
