@@ -1,5 +1,7 @@
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+
+const MAX_BACKUPS_PER_RESOURCE = 5;
 
 async function fileExists(path) {
   try {
@@ -7,6 +9,22 @@ async function fileExists(path) {
     return true;
   } catch (_error) {
     return false;
+  }
+}
+
+async function pruneBackups(backupDir, resourceName, keepCount = MAX_BACKUPS_PER_RESOURCE) {
+  try {
+    const files = await readdir(backupDir);
+    const prefix = `${resourceName}-`;
+    const resourceBackups = files
+      .filter((file) => file.startsWith(prefix) && file.endsWith('.json'))
+      .sort(); // ISO format sorts chronologically
+    if (resourceBackups.length > keepCount) {
+      const toDelete = resourceBackups.slice(0, resourceBackups.length - keepCount);
+      await Promise.all(toDelete.map((file) => unlink(join(backupDir, file)).catch(() => {})));
+    }
+  } catch (_error) {
+    // Silently ignore pruning errors
   }
 }
 
@@ -60,6 +78,7 @@ export class JsonStore {
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
         const backupPath = join(this.backupDir, `${resourceName}-${stamp}.json`);
         await writeFile(backupPath, currentContent, 'utf8');
+        await pruneBackups(this.backupDir, resourceName);
       }
 
       const tmpPath = `${path}.tmp`;

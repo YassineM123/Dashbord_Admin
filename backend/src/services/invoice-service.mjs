@@ -146,7 +146,7 @@ function normalizeInvoice(invoice, settings = {}) {
   };
 }
 
-export function createInvoiceService({ invoicesRepo, settingsRepo, ecommerceService, auditLogService, pdfGenerationService, notificationService }) {
+export function createInvoiceService({ env, invoicesRepo, settingsRepo, ecommerceService, auditLogService, pdfGenerationService, notificationService }) {
   async function getSettings() {
     return settingsRepo?.getAll ? settingsRepo.getAll() : {};
   }
@@ -300,17 +300,50 @@ export function createInvoiceService({ invoicesRepo, settingsRepo, ecommerceServ
     const invoice = await getInvoice(id);
     if (!invoice) throw new AppError(404, 'NOT_FOUND', 'Invoice not found');
     const sentAt = now();
+    const recipient = payload.to || invoice.customer?.email || '';
+    const channel = payload.channel || 'email';
+    let mode = 'placeholder';
+    let externalId = null;
+
+    if (channel === 'email' && env?.resendApiKey && recipient) {
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${env.resendApiKey}`,
+          },
+          body: JSON.stringify({
+            from: env.emailFrom || 'onboarding@resend.dev',
+            to: [recipient],
+            subject: `Facture ${invoice.number} - ${invoice.business?.name || 'Boutique'}`,
+            html: `<h2>Facture ${invoice.number}</h2><p>Bonjour ${invoice.customer?.name || ''},</p><p>Votre facture de <strong>${invoice.total} ${invoice.currency}</strong> est disponible.</p>`,
+          }),
+        });
+        if (res.ok) {
+          const resData = await res.json();
+          mode = 'live_resend';
+          externalId = resData.id;
+        }
+      } catch (_err) {
+        // Fallback to placeholder mode
+      }
+    }
+
+    const sendRecord = {
+      to: recipient,
+      channel,
+      message: payload.message || `Invoice ${invoice.number} ready for review.`,
+      sentAt,
+      mode,
+      ...(externalId ? { externalId } : {}),
+    };
+
     const updated = await updateInvoice(context, id, {
       status: invoice.status === 'Draft' ? 'Sent' : invoice.status,
-      sendPlaceholder: {
-        to: payload.to || invoice.customer?.email || '',
-        channel: payload.channel || 'email',
-        message: payload.message || `Invoice ${invoice.number} ready for review.`,
-        sentAt,
-        mode: 'placeholder',
-      },
+      sendPlaceholder: sendRecord,
     });
-    await auditLogService.record(context, 'invoices.send_placeholder', 'invoice', id, updated.sendPlaceholder);
+    await auditLogService.record(context, 'invoices.send_placeholder', 'invoice', id, sendRecord);
     return updated;
   }
 

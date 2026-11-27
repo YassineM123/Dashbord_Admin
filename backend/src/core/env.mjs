@@ -94,4 +94,7 @@ export const env = {
   geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
   openaiApiKey: process.env.OPENAI_API_KEY || '',
   openaiModel: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+  resendApiKey: process.env.RESEND_API_KEY || '',
+  emailFrom: process.env.EMAIL_FROM || 'onboarding@resend.dev',
+  smsApiKey: process.env.SMS_API_KEY || '',
 };
