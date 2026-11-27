@@ -12,7 +12,8 @@
     "start": "node backend/src/server.mjs",
     "prestart:backend": "node backend/scripts/validate-production-env.mjs",
     "start:backend": "node backend/src/server.mjs",
-    "smoke:api": "powershell -ExecutionPolicy Bypass -File scripts/smoke-api.ps1"
+    "smoke:api": "powershell -ExecutionPolicy Bypass -File scripts/smoke-api.ps1",
+    "test:e2e": "node scripts/e2e-smoke.mjs"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
