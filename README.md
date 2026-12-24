@@ -1,41 +1,59 @@
-# Dashbord Admin
+# Admin Dashboard
 
-A comprehensive admin dashboard built with TypeScript featuring a modern, intuitive UI for managing and monitoring data with real-time updates.
+Full-stack admin dashboard to manage orders, products and customers, with a React frontend and a Node.js API.
+
+**[View the live app](https://dashbord-admin-black.vercel.app)** (login required)
 
 ## Features
 
-- 📊 Modern Dashboard Interface
-- 🎨 Clean and Responsive Design
-- ⚡ Built with TypeScript
-- 🔄 Real-time Data Updates
-- 📱 Mobile-Friendly Layout
+- Order, product and customer management from one interface
+- Admin login with protected sessions
+- Performance indicators
+- Responsive interface
 
-## Live Demo
+## Tech stack
 
-[View Live Dashboard](https://dashbord-admin-black.vercel.app)
+| Part | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Material UI, Radix UI |
+| Backend | Node.js HTTP API |
+| Data | JSON storage, with a Supabase adapter in progress |
+| Hosting | Vercel (frontend), Render (backend) |
 
-## Tech Stack
-
-- **Frontend:** TypeScript, React
-- **Deployment:** Vercel
-- **Styling:** Modern CSS/Tailwind
-
-## Getting Started
+## Getting started
 
 ```bash
-# Clone the repository
 git clone https://github.com/YassineM123/Dashbord_Admin.git
-
-# Navigate to project
 cd Dashbord_Admin
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
+`npm run dev` starts the frontend and the backend together. Copy `.env.example` to `.env` and fill in your own values first.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Starts the frontend and the backend |
+| `npm run build` | Builds the frontend for production |
+| `npm start` | Checks the production environment, then starts the backend |
+| `npm run test:e2e` | Runs the end-to-end smoke test |
+
+## Project structure
+
+```text
+src/       React frontend
+backend/   Node.js API
+scripts/   Test and utility scripts
+```
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the production setup.
+
+## Author
+
+[Yassine Mansour](https://github.com/YassineM123), full-stack and mobile developer.
+
 ## License
 
-MIT License - feel free to use this project for your own purposes.
+MIT License.
